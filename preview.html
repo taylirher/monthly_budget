@@ -1,905 +1,385 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Household Budget Dashboard</title>
-  <style>
-    :root{
-      --bg:#f7f8f4;
-      --card:#ffffff;
-      --ink:#25302b;
-      --muted:#6c7b73;
-      --green:#cfe3bc;
-      --green-deep:#9cbe8d;
-      --blue:#cfe2f5;
-      --purple:#dcd2f0;
-      --yellow:#f4e19c;
-      --pink:#f1d6e4;
-      --border:#d9dfd5;
-      --danger:#c03a2b;
-      --success:#1e8e5a;
-      --shadow:0 10px 25px rgba(0,0,0,.06);
-      --radius:18px;
-    }
-
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background:var(--bg);
-      color:var(--ink);
-    }
-
-    .app{
-      max-width:1400px;
-      margin:0 auto;
-      padding:24px;
-    }
-
-    .topbar{
-      display:flex;
-      flex-wrap:wrap;
-      gap:16px;
-      justify-content:space-between;
-      align-items:flex-start;
-      margin-bottom:20px;
-    }
-
-    .title-wrap h1{
-      margin:0 0 8px 0;
-      font-size:2rem;
-      letter-spacing:-.03em;
-    }
-
-    .title-wrap p{
-      margin:0;
-      color:var(--muted);
-      max-width:800px;
-      line-height:1.5;
-    }
-
-    .toolbar{
-      display:flex;
-      flex-wrap:wrap;
-      gap:10px;
-      align-items:center;
-    }
-
-    .toolbar input[type="text"],
-    .toolbar input[type="number"],
-    textarea,
-    .field input[type="text"],
-    .field input[type="number"]{
-      width:100%;
-      padding:10px 12px;
-      border:1px solid var(--border);
-      border-radius:12px;
-      background:#fff;
-      font:inherit;
-      color:var(--ink);
-    }
-
-    .toolbar .inline{
-      min-width:180px;
-    }
-
-    button{
-      border:none;
-      background:var(--ink);
-      color:white;
-      padding:11px 14px;
-      border-radius:12px;
-      cursor:pointer;
-      font:inherit;
-      box-shadow:var(--shadow);
-    }
-
-    button.secondary{
-      background:#e9eee7;
-      color:var(--ink);
-    }
-
-    .layout{
-      display:grid;
-      grid-template-columns: minmax(0, 3fr) minmax(300px, 1fr);
-      gap:18px;
-      align-items:start;
-    }
-
-    .weeks{
-      display:grid;
-      grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:18px;
-    }
-
-    .card{
-      background:var(--card);
-      border:1px solid var(--border);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      overflow:hidden;
-    }
-
-    .week-header{
-      background:var(--green);
-      padding:14px 16px;
-      border-bottom:1px solid #b7cfac;
-    }
-
-    .week-header h2{
-      margin:0;
-      font-size:1.25rem;
-    }
-
-    .week-header .sub{
-      margin-top:4px;
-      color:#45614e;
-      font-size:.95rem;
-    }
-
-    .section{
-      padding:14px 16px;
-      border-bottom:1px solid #edf1ea;
-    }
-
-    .section:last-child{
-      border-bottom:none;
-    }
-
-    .section-title{
-      font-weight:700;
-      margin:0 0 10px 0;
-      font-size:1rem;
-    }
-
-    .income-grid, .life-grid, .alloc-grid{
-      display:grid;
-      grid-template-columns:repeat(2, minmax(0,1fr));
-      gap:10px;
-    }
-
-    .field label{
-      display:block;
-      font-size:.88rem;
-      color:var(--muted);
-      margin-bottom:6px;
-    }
-
-    .summary{
-      display:grid;
-      grid-template-columns:repeat(3, 1fr);
-      gap:10px;
-      margin-top:12px;
-    }
-
-    .pill{
-      background:#f7faf5;
-      border:1px solid #e5ece0;
-      border-radius:14px;
-      padding:10px 12px;
-    }
-
-    .pill .label{
-      display:block;
-      font-size:.82rem;
-      color:var(--muted);
-      margin-bottom:6px;
-    }
-
-    .pill .value{
-      font-size:1.08rem;
-      font-weight:700;
-    }
-
-    .bills-wrap{
-      border:1px solid #e6ecf2;
-      border-radius:14px;
-      overflow:hidden;
-    }
-
-    .bills-head{
-      background:var(--blue);
-      padding:10px 12px;
-      font-weight:700;
-      border-bottom:1px solid #bed5ea;
-    }
-
-    .bill-row{
-      display:grid;
-      grid-template-columns:26px 60px 1fr auto;
-      gap:8px;
-      align-items:center;
-      padding:10px 12px;
-      border-bottom:1px solid #f0f3f6;
-    }
-
-    .bill-row:last-child{
-      border-bottom:none;
-    }
-
-    .bill-row .due{
-      color:var(--muted);
-      font-size:.9rem;
-    }
-
-    .bill-row .amt{
-      font-variant-numeric:tabular-nums;
-      font-weight:600;
-    }
-
-    .total-line{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      padding:10px 12px;
-      font-weight:800;
-      color:#1f63af;
-      border-top:1px solid #e8eef5;
-      background:#fbfdff;
-    }
-
-    .life-wrap{
-      border:1px solid #eadff3;
-      border-radius:14px;
-      overflow:hidden;
-    }
-
-    .life-head{
-      background:var(--purple);
-      padding:10px 12px;
-      font-weight:700;
-      border-bottom:1px solid #d4c7ea;
-    }
-
-    .leftover-wrap{
-      border:1px solid #efe3a7;
-      border-radius:14px;
-      overflow:hidden;
-    }
-
-    .leftover-head{
-      background:var(--yellow);
-      padding:10px 12px;
-      font-weight:700;
-      border-bottom:1px solid #e5d58b;
-    }
-
-    .alloc-wrap{
-      border:1px solid #ebc9da;
-      border-radius:14px;
-      overflow:hidden;
-    }
-
-    .alloc-head{
-      background:var(--pink);
-      padding:10px 12px;
-      font-weight:700;
-      border-bottom:1px solid #e2b7cd;
-    }
-
-    .overview{
-      position:sticky;
-      top:18px;
-    }
-
-    .overview .box{
-      padding:16px;
-    }
-
-    .overview h3{
-      margin:0 0 14px 0;
-      font-size:1.25rem;
-    }
-
-    .overview-grid{
-      display:grid;
-      gap:10px;
-    }
-
-    .overview-item{
-      display:flex;
-      justify-content:space-between;
-      gap:14px;
-      padding:10px 0;
-      border-bottom:1px solid #edf1ea;
-    }
-
-    .overview-item:last-child{
-      border-bottom:none;
-    }
-
-    .overview-item .label{
-      color:var(--muted);
-    }
-
-    .overview-item .value{
-      font-weight:800;
-      text-align:right;
-      font-variant-numeric:tabular-nums;
-    }
-
-    .notes{
-      margin-top:18px;
-    }
-
-    .notes textarea{
-      min-height:140px;
-      resize:vertical;
-    }
-
-    .tips{
-      margin-top:18px;
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:var(--radius);
-      padding:16px;
-      box-shadow:var(--shadow);
-    }
-
-    .tips h4{
-      margin:0 0 10px 0;
-    }
-
-    .tips ul{
-      margin:0;
-      padding-left:20px;
-      line-height:1.65;
-    }
-
-    .neg{ color:var(--danger); }
-    .pos{ color:var(--success); }
-
-    .small{
-      font-size:.88rem;
-      color:var(--muted);
-      line-height:1.45;
-    }
-
-    @media (max-width:1100px){
-      .layout{
-        grid-template-columns:1fr;
-      }
-      .overview{
-        position:static;
-      }
-    }
-
-    @media (max-width:850px){
-      .weeks{
-        grid-template-columns:1fr;
-      }
-      .income-grid, .life-grid, .alloc-grid, .summary{
-        grid-template-columns:1fr;
-      }
-    }
-
-    @media print{
-      body{ background:white; }
-      .toolbar, .tips{ display:none; }
-      .card, .overview, .tips{ box-shadow:none; }
-      .layout{ grid-template-columns:1fr; }
-      .weeks{ grid-template-columns:1fr 1fr; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Household Budget App</title>
+<style>
+  :root{
+    --green:#b7d7a8;
+    --green-dark:#6e9f5b;
+    --blue:#9fc5e8;
+    --purple:#b4a7d6;
+    --yellow:#ffe599;
+    --pink:#ead1dc;
+    --bg:#f7f8f6;
+    --card:#ffffff;
+    --text:#263126;
+    --muted:#6b746b;
+    --danger:#c0392b;
+    --border:#dfe6dc;
+    --shadow:0 8px 24px rgba(35,55,35,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,var(--green-dark),#87ad78);color:white;padding:24px 28px}
+  header h1{margin:0 0 6px;font-size:28px}
+  header p{margin:0;opacity:.9}
+  nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+  nav button,.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;background:#eef3ec;color:var(--text)}
+  nav button.active,.btn.primary{background:var(--green-dark);color:white}
+  .btn.secondary{background:var(--blue)}
+  .btn.warn{background:var(--yellow)}
+  .btn.danger{background:#f7d7d4;color:#8e261c}
+  main{max-width:1280px;margin:0 auto;padding:22px}
+  .view{display:none}
+  .view.active{display:block}
+  .grid{display:grid;gap:16px}
+  .grid.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .grid.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .card h2,.card h3{margin-top:0}
+  .kpi{padding:18px;border-radius:14px;border:1px solid var(--border);background:white}
+  .kpi .label{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .kpi .value{font-size:26px;font-weight:800}
+  .kpi.negative .value{color:var(--danger)}
+  .kpi.positive .value{color:#2f7d32}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+  input,select,textarea{border:1px solid #cfd8cc;border-radius:9px;padding:9px 10px;font:inherit;background:white;color:var(--text)}
+  input[type="number"]{text-align:right}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+  th{background:#f1f5ef;position:sticky;top:61px;z-index:2}
+  td.money{text-align:right;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800}
+  .badge.paid{background:#d9ead3;color:#274e13}
+  .badge.unpaid{background:#f4cccc;color:#990000}
+  .badge.auto{background:#d9eaf7;color:#0b5394}
+  .badge.missing{background:#fff2cc;color:#7f6000}
+  .week-card{border-top:6px solid var(--green);padding-top:12px}
+  .week-card h3{display:flex;justify-content:space-between;gap:10px}
+  .week-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .mini{background:#f5f7f4;border-radius:10px;padding:10px}
+  .mini b{display:block;font-size:18px;margin-top:4px}
+  .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  .notice{background:var(--yellow);padding:12px 14px;border-radius:10px;margin-bottom:14px}
+  .muted{color:var(--muted)}
+  .right{text-align:right}
+  .spacer{height:8px}
+  .split{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+  footer{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:700px){
+    main{padding:12px}
+    th{top:105px}
+    .card{padding:14px;overflow:auto}
+  }
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="title-wrap">
-        <h1>Household Budget Dashboard</h1>
-        <p>
-          Built to act like a bill tracker + weekly planning tool, not a transaction log.
-          Enter paycheck amounts, groceries, gas, and health & wellness. Everything else is pre-loaded from your fixed bills.
-        </p>
-      </div>
+<header>
+  <h1>Household Budget</h1>
+  <p>Weekly bill planning without tracking every transaction.</p>
+</header>
 
-      <div class="toolbar">
-        <div class="inline">
-          <label class="small">Month</label>
-          <input id="monthInput" type="text" value="August" />
-        </div>
-        <div class="inline">
-          <label class="small">Starting Rollover</label>
-          <input id="startingRollover" type="number" step="0.01" value="0" />
-        </div>
-        <button onclick="window.print()">Print / Save PDF</button>
-        <button class="secondary" onclick="resetBudget()">Reset Month</button>
-      </div>
+<nav>
+  <button data-view="dashboard" class="active">Dashboard</button>
+  <button data-view="weeks">Weekly Plan</button>
+  <button data-view="bills">Bills</button>
+  <button data-view="income">Income</button>
+  <button data-view="settings">Backup</button>
+</nav>
+
+<main>
+<section id="dashboard" class="view active">
+  <div class="toolbar">
+    <label>Budget month
+      <input type="month" id="monthPicker">
+    </label>
+    <button class="btn primary" id="saveAll">Save</button>
+  </div>
+  <div id="missingDates"></div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="spacer"></div>
+  <div class="grid two">
+    <div class="card">
+      <h2>Weekly cash flow</h2>
+      <div id="weeklyOverview"></div>
     </div>
-
-    <div class="layout">
-      <main>
-        <div id="weeks" class="weeks"></div>
-
-        <div class="notes card">
-          <div class="box">
-            <h3 style="margin-top:0;">Notes</h3>
-            <textarea id="notes" placeholder="Use this for reminders, upcoming irregular bills, or anything you want to watch this month."></textarea>
-          </div>
-        </div>
-
-        <div class="tips">
-          <h4>Smart upgrades I’d recommend</h4>
-          <ul>
-            <li><strong>Sinking funds:</strong> add mini monthly savings buckets for car maintenance, holidays, birthdays, annual subscriptions, and school expenses.</li>
-            <li><strong>Autopay marker:</strong> add a tag beside each bill if it drafts automatically, so you know what needs manual attention.</li>
-            <li><strong>Safe-to-spend number:</strong> use the week-end balance as your “don’t-go-over-this” number.</li>
-            <li><strong>Calendar mode:</strong> if you want, I can make a prettier version next with a monthly calendar + paycheck timeline.</li>
-          </ul>
-        </div>
-      </main>
-
-      <aside class="overview card">
-        <div class="box">
-          <h3>Monthly Overview</h3>
-          <div class="overview-grid">
-            <div class="overview-item">
-              <span class="label">Starting Rollover</span>
-              <span class="value" id="ov-rollover">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Total Income</span>
-              <span class="value" id="ov-income">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Total Available</span>
-              <span class="value" id="ov-available">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Fixed Bills</span>
-              <span class="value" id="ov-fixed">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Life Expenses</span>
-              <span class="value" id="ov-life">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Savings Contribution</span>
-              <span class="value" id="ov-savings">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Debts Paid</span>
-              <span class="value" id="ov-debt">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Other Planned Spending</span>
-              <span class="value" id="ov-other">$0.00</span>
-            </div>
-            <div class="overview-item">
-              <span class="label">Bills Marked Paid</span>
-              <span class="value" id="ov-paid">0 / 0</span>
-            </div>
-            <div class="overview-item">
-              <span class="label"><strong>Projected Month-End Balance</strong></span>
-              <span class="value" id="ov-end"><strong>$0.00</strong></span>
-            </div>
-          </div>
-          <p class="small" style="margin-top:14px;">
-            Fixed bills included here total <strong>$4,837.00</strong>. That reflects the corrected amount including
-            <strong>Water Bill ($80)</strong> and <strong>Living Spaces ($300)</strong>.
-          </p>
-        </div>
-      </aside>
+    <div class="card">
+      <h2>Upcoming bills</h2>
+      <div id="upcomingBills"></div>
     </div>
   </div>
+</section>
 
-  <script>
-    const STORAGE_KEY = "household-budget-dashboard-v1";
+<section id="weeks" class="view">
+  <div class="split">
+    <div>
+      <h2>Weekly Budget Plan</h2>
+      <p class="muted">Enter only grocery, gas, health, and other weekly totals.</p>
+    </div>
+    <button class="btn primary" id="saveWeeks">Save weekly plan</button>
+  </div>
+  <div class="grid two" id="weekCards"></div>
+</section>
 
-    const budgetConfig = [
-      {
-        title: "Week 1",
-        range: "1st–7th",
-        bills: [
-          { name: "Marcos Phone", due: "2nd", amount: 94.14 },
-          { name: "Mortgage Payment", due: "3rd", amount: 1427.84 },
-          { name: "Taylir's Phone", due: "3rd", amount: 99.00 },
-          { name: "Babysitter", due: "3rd", amount: 200.00 },
-          { name: "iCloud Storage", due: "4th", amount: 9.99 }
-        ]
-      },
-      {
-        title: "Week 2",
-        range: "8th–14th",
-        bills: [
-          { name: "XB Game Pass", due: "8th", amount: 32.45 },
-          { name: "Babysitter", due: "10th", amount: 200.00 },
-          { name: "Taylir's Car Payment", due: "10th", amount: 345.00 },
-          { name: "Water Bill", due: "10th", amount: 80.00 },
-          { name: "Storage", due: "12th", amount: 89.00 },
-          { name: "Living Spaces", due: "12th", amount: 300.00 },
-          { name: "Internet", due: "13th", amount: 40.40 },
-          { name: "Amazon Prime", due: "13th", amount: 7.49 },
-          { name: "Spotify", due: "14th", amount: 22.00 },
-          { name: "ADT", due: "14th", amount: 72.00 }
-        ]
-      },
-      {
-        title: "Week 3",
-        range: "15th–21st",
-        bills: [
-          { name: "ChatGPT", due: "16th", amount: 19.99 },
-          { name: "ISPC", due: "16th", amount: 91.00 },
-          { name: "Atmos Gas", due: "17th", amount: 90.00 },
-          { name: "Babysitter", due: "17th", amount: 200.00 },
-          { name: "Insurance", due: "18th", amount: 230.00 },
-          { name: "Braces", due: "18th", amount: 146.72 },
-          { name: "Canva", due: "20th", amount: 15.00 }
-        ]
-      },
-      {
-        title: "Week 4",
-        range: "22nd–31st",
-        bills: [
-          { name: "Toll Payment", due: "23rd", amount: 123.00 },
-          { name: "Electricity", due: "24th", amount: 200.00 },
-          { name: "Babysitter", due: "24th", amount: 200.00 },
-          { name: "Car Payment", due: "25th", amount: 480.00 },
-          { name: "Ring Cams", due: "25th", amount: 9.99 },
-          { name: "Kindle Unlimited", due: "27th", amount: 11.99 }
-        ]
-      }
-    ];
+<section id="bills" class="view">
+  <div class="split">
+    <div>
+      <h2>Recurring Bills</h2>
+      <p class="muted">Edit this list only when a bill changes.</p>
+    </div>
+    <button class="btn primary" id="addBill">Add bill</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>Bill</th><th>Amount</th><th>Due day</th><th>Category</th><th>Autopay</th><th>Active</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody id="billRows"></tbody>
+    </table>
+  </div>
+</section>
 
-    function getDefaultState() {
-      return {
-        month: "August",
-        startingRollover: 0,
-        notes: "",
-        weeks: budgetConfig.map(week => ({
-          paycheckDate: "",
-          marcosPay: "",
-          taylirPay: "",
-          addedIncome: "",
-          groceries: "",
-          gas: "",
-          health: "",
-          allocations: {
-            savings: "",
-            debt: "",
-            marcos: "",
-            taylir: "",
-            buffer: "",
-            gifting: ""
-          },
-          paid: week.bills.map(() => false)
-        }))
-      };
-    }
+<section id="income" class="view">
+  <div class="split">
+    <div>
+      <h2>Income</h2>
+      <p class="muted">Add expected or received paychecks for the selected month.</p>
+    </div>
+    <button class="btn primary" id="addIncome">Add income</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="incomeRows"></tbody>
+    </table>
+  </div>
+</section>
 
-    function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return getDefaultState();
+<section id="settings" class="view">
+  <div class="card">
+    <h2>Backup and restore</h2>
+    <p>Your data is saved in this browser on this device.</p>
+    <div class="toolbar">
+      <button class="btn secondary" id="exportBtn">Export backup</button>
+      <label class="btn warn" style="display:inline-flex;flex-direction:row;align-items:center">
+        Import backup
+        <input id="importFile" type="file" accept=".json" style="display:none">
+      </label>
+      <button class="btn danger" id="resetBtn">Reset all data</button>
+    </div>
+  </div>
+</section>
+</main>
 
-      try {
-        const parsed = JSON.parse(raw);
-        const defaults = getDefaultState();
+<footer>Budget data stays in your browser unless you export a backup.</footer>
 
-        return {
-          ...defaults,
-          ...parsed,
-          weeks: defaults.weeks.map((weekDefault, i) => ({
-            ...weekDefault,
-            ...(parsed.weeks?.[i] || {}),
-            allocations: {
-              ...weekDefault.allocations,
-              ...(parsed.weeks?.[i]?.allocations || {})
-            },
-            paid: weekDefault.paid.map((p, j) => parsed.weeks?.[i]?.paid?.[j] ?? false)
-          }))
-        };
-      } catch {
-        return getDefaultState();
-      }
-    }
+<script>
+const fmt = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const monthKey = () => document.getElementById('monthPicker').value;
 
-    let state = loadState();
+const defaultBills = [
+["Marcos Phone",94.14,2,"Utilities",true,true],
+["Mortgage Payment",1427.84,3,"Housing",true,true],
+["Taylir's Phone",99,3,"Utilities",true,true],
+["Babysitter - Week 1",200,3,"Childcare",false,true],
+["iCloud Storage",9.99,4,"Subscriptions",true,true],
+["Xbox Game Pass",32.45,8,"Subscriptions",true,true],
+["Babysitter - Week 2",200,10,"Childcare",false,true],
+["Taylir's Car Payment",345,null,"Transportation",true,true],
+["Storage",89,12,"Household",true,true],
+["Living Spaces",30,12,"Debt",true,true],
+["Internet",40.40,13,"Utilities",true,true],
+["Amazon Prime",7.49,13,"Subscriptions",true,true],
+["Spotify",22,14,"Subscriptions",true,true],
+["ChatGPT",19.99,16,"Subscriptions",true,true],
+["ISPC",91,16,"Debt",true,true],
+["Babysitter - Week 3",200,17,"Childcare",false,true],
+["Atmos Gas",90,17,"Utilities",true,true],
+["Insurance",230,18,"Insurance",true,true],
+["Braces",146.72,18,"Medical / Debt",true,true],
+["Canva",15,20,"Subscriptions",true,true],
+["Water Bill",80,null,"Utilities",true,true],
+["Toll Payment",123,23,"Debt",false,true],
+["Electricity",200,24,"Utilities",true,true],
+["Babysitter - Week 4",200,24,"Childcare",false,true],
+["Marcos Car Payment",480,25,"Transportation",true,true],
+["Ring Cameras",9.99,25,"Subscriptions",true,true],
+["Kindle Unlimited",11.99,27,"Subscriptions",true,true],
+["ADT",72,null,"Home Security",true,true]
+].map((b,i)=>({id:crypto.randomUUID(),name:b[0],amount:b[1],due:b[2],category:b[3],autopay:b[4],active:b[5]}));
 
-    function money(n) {
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD"
-      }).format(Number(n) || 0);
-    }
+let state = JSON.parse(localStorage.getItem('budgetAppState') || 'null') || {
+  month:'2026-08',
+  bills:defaultBills,
+  income:[],
+  monthData:{}
+};
 
-    function num(v) {
-      const n = parseFloat(v);
-      return isNaN(n) ? 0 : n;
-    }
+function ensureMonth(){
+  const m=monthKey();
+  if(!state.monthData[m]) state.monthData[m]={weeks:Array.from({length:5},()=>({groceries:0,gas:0,health:0,other:0,rollover:0,savings:0,debt:0,marcos:0,taylir:0,buffer:0,gifting:0})), statuses:{}};
+}
+function save(){ state.month=monthKey(); localStorage.setItem('budgetAppState',JSON.stringify(state)); renderAll(); }
+function getWeek(day){ return Math.min(5,Math.floor((day-1)/7)+1); }
+function activeBills(){ return state.bills.filter(b=>b.active); }
+function monthIncome(){ return state.income.filter(i=>i.date?.startsWith(monthKey())); }
+function weekIncome(w){ return monthIncome().filter(i=>getWeek(Number(i.date.slice(-2)))===w).reduce((s,i)=>s+Number(i.amount||0),0); }
+function weekBills(w){ return activeBills().filter(b=>b.due && getWeek(Number(b.due))===w).reduce((s,b)=>s+Number(b.amount||0),0); }
+function weekVar(w){ const x=state.monthData[monthKey()].weeks[w-1]; return ['groceries','gas','health','other'].reduce((s,k)=>s+Number(x[k]||0),0); }
+function weekAlloc(w){ const x=state.monthData[monthKey()].weeks[w-1]; return ['savings','debt','marcos','taylir','buffer','gifting'].reduce((s,k)=>s+Number(x[k]||0),0); }
 
-    function sum(arr) {
-      return arr.reduce((a, b) => a + b, 0);
-    }
+function renderDashboard(){
+  ensureMonth();
+  const totalIncome=monthIncome().reduce((s,i)=>s+Number(i.amount||0),0);
+  const totalBills=activeBills().reduce((s,b)=>s+Number(b.amount||0),0);
+  const variable=state.monthData[monthKey()].weeks.reduce((s,w)=>s+['groceries','gas','health','other'].reduce((a,k)=>a+Number(w[k]||0),0),0);
+  const allocations=state.monthData[monthKey()].weeks.reduce((s,w)=>s+['savings','debt','marcos','taylir','buffer','gifting'].reduce((a,k)=>a+Number(w[k]||0),0),0);
+  const leftover=totalIncome-totalBills-variable-allocations;
+  const statuses=state.monthData[monthKey()].statuses;
+  const unpaid=activeBills().filter(b=>statuses[b.id]!=='Paid' && statuses[b.id]!=='Auto-pay').reduce((s,b)=>s+Number(b.amount||0),0);
+  const kpis=[
+    ["Expected income",totalIncome],
+    ["Budgeted bills",totalBills],
+    ["Variable spending",variable],
+    ["Planned allocations",allocations],
+    ["Expected leftover",leftover],
+    ["Bills still unpaid",unpaid]
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map(([l,v])=>`<div class="kpi ${v<0?'negative':l==='Expected leftover'?'positive':''}"><div class="label">${l}</div><div class="value">${fmt.format(v)}</div></div>`).join('');
+  const missing=activeBills().filter(b=>!b.due);
+  document.getElementById('missingDates').innerHTML=missing.length?`<div class="notice"><b>Missing due dates:</b> ${missing.map(b=>b.name).join(', ')}</div>`:'';
+  document.getElementById('weeklyOverview').innerHTML=[1,2,3,4,5].map(w=>{
+    const inc=weekIncome(w), bills=weekBills(w), variable=weekVar(w), roll=Number(state.monthData[monthKey()].weeks[w-1].rollover||0), avail=inc+roll-bills-variable, alloc=weekAlloc(w);
+    return `<div class="mini" style="margin-bottom:10px"><div class="split"><b>Week ${w}</b><span class="${avail-alloc<0?'muted':''}">${fmt.format(avail-alloc)} left</span></div><div class="muted">Income ${fmt.format(inc)} · Bills ${fmt.format(bills)} · Spending ${fmt.format(variable)} · Allocated ${fmt.format(alloc)}</div></div>`;
+  }).join('');
+  const upcoming=activeBills().filter(b=>b.due).sort((a,b)=>a.due-b.due);
+  document.getElementById('upcomingBills').innerHTML=upcoming.map(b=>{
+    const s=statuses[b.id] || (b.autopay?'Auto-pay':'Unpaid');
+    return `<div class="split" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${b.due}th · ${b.name}</span><span><b>${fmt.format(b.amount)}</b> <span class="badge ${s==='Paid'?'paid':s==='Auto-pay'?'auto':'unpaid'}">${s}</span></span></div>`;
+  }).join('');
+}
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+function renderWeeks(){
+  ensureMonth();
+  document.getElementById('weekCards').innerHTML=[1,2,3,4,5].map(w=>{
+    const x=state.monthData[monthKey()].weeks[w-1], inc=weekIncome(w), bills=weekBills(w);
+    return `<div class="card week-card">
+      <h3><span>Week ${w}</span><span>${fmt.format(inc-bills-weekVar(w)-weekAlloc(w)+Number(x.rollover||0))} remaining</span></h3>
+      <div class="week-summary">
+        <div class="mini">Income<b>${fmt.format(inc)}</b></div>
+        <div class="mini">Bills due<b>${fmt.format(bills)}</b></div>
+      </div>
+      <div class="form-row">
+        ${field(w,'groceries','Groceries',x.groceries)}
+        ${field(w,'gas','Gas',x.gas)}
+        ${field(w,'health','Health & wellness',x.health)}
+        ${field(w,'other','Other',x.other)}
+        ${field(w,'rollover','Rollover in',x.rollover)}
+      </div>
+      <h4>Where the leftover goes</h4>
+      <div class="form-row">
+        ${field(w,'savings','Savings',x.savings)}
+        ${field(w,'debt','Debt',x.debt)}
+        ${field(w,'marcos','Marcos spending',x.marcos)}
+        ${field(w,'taylir','Taylir spending',x.taylir)}
+        ${field(w,'buffer','Household buffer',x.buffer)}
+        ${field(w,'gifting','Gifting',x.gifting)}
+      </div>
+    </div>`;
+  }).join('');
+}
+function field(w,k,label,val){ return `<label>${label}<input type="number" step="0.01" min="0" data-week="${w}" data-key="${k}" value="${Number(val||0)}"></label>`; }
 
-    function render() {
-      document.getElementById("monthInput").value = state.month || "";
-      document.getElementById("startingRollover").value = state.startingRollover ?? 0;
-      document.getElementById("notes").value = state.notes || "";
+function renderBills(){
+  ensureMonth();
+  const statuses=state.monthData[monthKey()].statuses;
+  document.getElementById('billRows').innerHTML=state.bills.map(b=>`
+    <tr>
+      <td><input value="${esc(b.name)}" data-bill="${b.id}" data-prop="name"></td>
+      <td><input type="number" step="0.01" value="${b.amount}" data-bill="${b.id}" data-prop="amount"></td>
+      <td><input type="number" min="1" max="31" value="${b.due??''}" placeholder="Needed" data-bill="${b.id}" data-prop="due"></td>
+      <td><input value="${esc(b.category)}" data-bill="${b.id}" data-prop="category"></td>
+      <td><input type="checkbox" ${b.autopay?'checked':''} data-bill="${b.id}" data-prop="autopay"></td>
+      <td><input type="checkbox" ${b.active?'checked':''} data-bill="${b.id}" data-prop="active"></td>
+      <td><select data-status="${b.id}">
+        ${['Unpaid','Paid','Auto-pay','Skipped'].map(s=>`<option ${((statuses[b.id]||(b.autopay?'Auto-pay':'Unpaid'))===s)?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+      <td><button class="btn danger" data-delete-bill="${b.id}">Delete</button></td>
+    </tr>`).join('');
+}
 
-      const weeksHtml = budgetConfig.map((week, i) => {
-        const weekState = state.weeks[i];
-        const billsTotal = sum(week.bills.map(b => b.amount));
+function renderIncome(){
+  document.getElementById('incomeRows').innerHTML=state.income.map(i=>`
+    <tr>
+      <td><input type="date" value="${i.date||''}" data-income="${i.id}" data-prop="date"></td>
+      <td><input value="${esc(i.source||'')}" data-income="${i.id}" data-prop="source"></td>
+      <td><input type="number" step="0.01" value="${i.amount||0}" data-income="${i.id}" data-prop="amount"></td>
+      <td><input value="${esc(i.notes||'')}" data-income="${i.id}" data-prop="notes"></td>
+      <td><button class="btn danger" data-delete-income="${i.id}">Delete</button></td>
+    </tr>`).join('');
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function renderAll(){ ensureMonth(); renderDashboard(); renderWeeks(); renderBills(); renderIncome(); }
 
-        const billRows = week.bills.map((bill, j) => `
-          <div class="bill-row">
-            <input type="checkbox" ${weekState.paid[j] ? "checked" : ""} onchange="togglePaid(${i}, ${j}, this.checked)">
-            <div class="due">${bill.due}</div>
-            <div>${bill.name}</div>
-            <div class="amt">${money(bill.amount)}</div>
-          </div>
-        `).join("");
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  btn.classList.add('active'); document.getElementById(btn.dataset.view).classList.add('active');
+}));
 
-        return `
-          <section class="card">
-            <div class="week-header">
-              <h2>${week.title}</h2>
-              <div class="sub">${week.range}</div>
-            </div>
+document.getElementById('monthPicker').value=state.month;
+document.getElementById('monthPicker').addEventListener('change',save);
+document.getElementById('saveAll').addEventListener('click',save);
+document.getElementById('saveWeeks').addEventListener('click',save);
 
-            <div class="section">
-              <div class="section-title">Income</div>
-              <div class="income-grid">
-                <div class="field">
-                  <label>Paycheck Date(s)</label>
-                  <input type="text" value="${weekState.paycheckDate || ""}" onchange="updateField(${i}, 'paycheckDate', this.value)" placeholder="Example: 8/2 and 8/5">
-                </div>
-                <div class="field">
-                  <label>Marcos Paycheck</label>
-                  <input type="number" step="0.01" value="${weekState.marcosPay}" onchange="updateField(${i}, 'marcosPay', this.value)">
-                </div>
-                <div class="field">
-                  <label>Taylir's Paycheck</label>
-                  <input type="number" step="0.01" value="${weekState.taylirPay}" onchange="updateField(${i}, 'taylirPay', this.value)">
-                </div>
-                <div class="field">
-                  <label>Added Income</label>
-                  <input type="number" step="0.01" value="${weekState.addedIncome}" onchange="updateField(${i}, 'addedIncome', this.value)">
-                </div>
-              </div>
+document.addEventListener('input',e=>{
+  if(e.target.dataset.week){
+    const w=Number(e.target.dataset.week)-1; ensureMonth();
+    state.monthData[monthKey()].weeks[w][e.target.dataset.key]=Number(e.target.value||0);
+    save();
+  }
+  if(e.target.dataset.bill){
+    const b=state.bills.find(x=>x.id===e.target.dataset.bill);
+    const p=e.target.dataset.prop;
+    b[p]=e.target.type==='checkbox'?e.target.checked:(p==='amount'?Number(e.target.value||0):p==='due'?(e.target.value?Number(e.target.value):null):e.target.value);
+    save();
+  }
+  if(e.target.dataset.income){
+    const i=state.income.find(x=>x.id===e.target.dataset.income), p=e.target.dataset.prop;
+    i[p]=p==='amount'?Number(e.target.value||0):e.target.value;
+    save();
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.status){ ensureMonth(); state.monthData[monthKey()].statuses[e.target.dataset.status]=e.target.value; save(); }
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='addBill'){
+    state.bills.push({id:crypto.randomUUID(),name:'New Bill',amount:0,due:null,category:'Other',autopay:false,active:true}); save();
+  }
+  if(e.target.id==='addIncome'){
+    state.income.push({id:crypto.randomUUID(),date:monthKey()+'-01',source:'Paycheck',amount:0,notes:''}); save();
+  }
+  if(e.target.dataset.deleteBill){ state.bills=state.bills.filter(b=>b.id!==e.target.dataset.deleteBill); save(); }
+  if(e.target.dataset.deleteIncome){ state.income=state.income.filter(i=>i.id!==e.target.dataset.deleteIncome); save(); }
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='household-budget-backup.json'; a.click();
+});
+document.getElementById('importFile').addEventListener('change',async e=>{
+  try{ state=JSON.parse(await e.target.files[0].text()); localStorage.setItem('budgetAppState',JSON.stringify(state)); location.reload(); }
+  catch{ alert('That backup file could not be read.'); }
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('Reset all budget data? This cannot be undone unless you exported a backup.')){ localStorage.removeItem('budgetAppState'); location.reload(); }
+});
 
-              <div class="summary">
-                <div class="pill">
-                  <span class="label">Weekly Income</span>
-                  <span class="value" id="weeklyIncome-${i}">$0.00</span>
-                </div>
-                <div class="pill">
-                  <span class="label">Rollover</span>
-                  <span class="value" id="rollover-${i}">$0.00</span>
-                </div>
-                <div class="pill">
-                  <span class="label">Total Available</span>
-                  <span class="value" id="available-${i}">$0.00</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="section">
-              <div class="bills-wrap">
-                <div class="bills-head">Fixed Bills</div>
-                ${billRows}
-                <div class="total-line">
-                  <span>Total</span>
-                  <span id="billsTotal-${i}">${money(billsTotal)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="section">
-              <div class="life-wrap">
-                <div class="life-head">Life Expenses</div>
-                <div style="padding:12px;">
-                  <div class="life-grid">
-                    <div class="field">
-                      <label>Groceries</label>
-                      <input type="number" step="0.01" value="${weekState.groceries}" onchange="updateField(${i}, 'groceries', this.value)">
-                    </div>
-                    <div class="field">
-                      <label>Gas</label>
-                      <input type="number" step="0.01" value="${weekState.gas}" onchange="updateField(${i}, 'gas', this.value)">
-                    </div>
-                    <div class="field" style="grid-column:1/-1;">
-                      <label>Health & Wellness</label>
-                      <input type="number" step="0.01" value="${weekState.health}" onchange="updateField(${i}, 'health', this.value)">
-                    </div>
-                  </div>
-                  <div class="total-line" style="margin-top:12px;">
-                    <span>Total</span>
-                    <span id="lifeTotal-${i}">$0.00</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="section">
-              <div class="leftover-wrap">
-                <div class="leftover-head">Leftover Income</div>
-                <div class="total-line">
-                  <span>Before Allocations</span>
-                  <span id="leftover-${i}">$0.00</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="section">
-              <div class="alloc-wrap">
-                <div class="alloc-head">Where to Put It</div>
-                <div style="padding:12px;">
-                  <div class="alloc-grid">
-                    <div class="field">
-                      <label>Put to Savings</label>
-                      <input type="number" step="0.01" value="${weekState.allocations.savings}" onchange="updateAlloc(${i}, 'savings', this.value)">
-                    </div>
-                    <div class="field">
-                      <label>Put to Debt</label>
-                      <input type="number" step="0.01" value="${weekState.allocations.debt}" onchange="updateAlloc(${i}, 'debt', this.value)">
-                    </div>
-                    <div class="field">
-                      <label>Marcos Spending</label>
-                      <input type="number" step="0.01" value="${weekState.allocations.marcos}" onchange="updateAlloc(${i}, 'marcos', this.value)">
-                    </div>
-                    <div class="field">
-                      <label>Taylir Spending</label>
-                      <input type="number" step="0.01" value="${weekState.allocations.taylir}" onchange="updateAlloc(${i}, 'taylir', this.value)">
-                    </div>
-                    <div class="field">
-                      <label>Household Buffer</label>
-                      <input type="number" step="0.01" value="${weekState.allocations.buffer}" onchange="updateAlloc(${i}, 'buffer', this.value)">
-                    </div>
-                    <div class="field">
-                      <label>Gifting</label>
-                      <input type="number" step="0.01" value="${weekState.allocations.gifting}" onchange="updateAlloc(${i}, 'gifting', this.value)">
-                    </div>
-                  </div>
-
-                  <div class="summary" style="margin-top:14px;">
-                    <div class="pill">
-                      <span class="label">Allocated</span>
-                      <span class="value" id="allocTotal-${i}">$0.00</span>
-                    </div>
-                    <div class="pill">
-                      <span class="label">Week End Balance</span>
-                      <span class="value" id="endBalance-${i}">$0.00</span>
-                    </div>
-                    <div class="pill">
-                      <span class="label">Next Week Rollover</span>
-                      <span class="value" id="nextRollover-${i}">$0.00</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        `;
-      }).join("");
-
-      document.getElementById("weeks").innerHTML = weeksHtml;
-      recalc();
-    }
-
-    function updateField(weekIndex, field, value) {
-      state.weeks[weekIndex][field] = value;
-      saveState();
-      recalc();
-    }
-
-    function updateAlloc(weekIndex, field, value) {
-      state.weeks[weekIndex].allocations[field] = value;
-      saveState();
-      recalc();
-    }
-
-    function togglePaid(weekIndex, billIndex, checked) {
-      state.weeks[weekIndex].paid[billIndex] = checked;
-      saveState();
-      recalc();
-    }
-
-    function recalc() {
-      state.month = document.getElementById("monthInput").value;
-      state.startingRollover = document.getElementById("startingRollover").value;
-      state.notes = document.getElementById("notes").value;
-      saveState();
-
-      let runningRollover = num(state.startingRollover);
-
-      let monthIncome = 0;
-      let monthFixed = 0;
-      let monthLife = 0;
-      let monthSavings = 0;
-      let monthDebt = 0;
-      let monthOther = 0;
-      let billsPaid = 0;
-      let billsCount = 0;
-
-      budgetConfig.forEach((week, i) => {
-        const s = state.weeks[i];
-
-        const weeklyIncome = num(s.marcosPay) + num(s.taylirPay) + num(s.addedIncome);
-        const fixed = sum(week.bills.map(b => b.amount));
-        const life = num(s.groceries) + num(s.gas) + num(s.health);
-
-        const savings = num(s.allocations.savings);
-        const debt = num(s.allocations.debt);
-        const other = num(s.allocations.marcos) + num(s.allocations.taylir) + num(s.allocations.buffer) + num(s.allocations.gifting);
-        const allocated = savings + debt + other;
-
-        const available = runningRollover + weeklyIncome;
-        const leftover = available - fixed - life;
-        const endBalance = leftover - allocated;
-
-        document.getElementById(`weeklyIncome-${i}`).textContent = money(weeklyIncome);
-        document.getElementById(`rollover-${i}`).textContent = money(runningRollover);
-        document.getElementById(`available-${i}`).textContent = money(available);
-        document.getElementById(`billsTotal-${i}`).textContent = money(fixed);
-        document.getElementById(`lifeTotal-${i}`).textContent = money(life);
-        document.getElementById(`leftover-${i}`).textContent = money(leftover);
-        document.getElementById(`allocTotal-${i}`).textContent = money(allocated);
-
-        const endEl = document.getElementById(`endBalance-${i}`);
-        endEl.textContent = money(endBalance);
-        endEl.className = `value ${endBalance < 0 ? "neg" : "pos"}`;
-
-        const nextEl = document.getElementById(`nextRollover-${i}`);
-        nextEl.textContent = money(endBalance);
-        nextEl.className = `value ${endBalance < 0 ? "neg" : "pos"}`;
-
-        monthIncome += weeklyIncome;
-        monthFixed += fixed;
-        monthLife += life;
-        monthSavings += savings;
-        monthDebt += debt;
-        monthOther += other;
-
-        billsPaid += s.paid.filter(Boolean).length;
-        billsCount += s.paid.length;
-
-        runningRollover = endBalance;
-      });
-
-      const startingRollover = num(state.startingRollover);
-      const totalAvailable = startingRollover + monthIncome;
-      const projectedEnd = totalAvailable - monthFixed - monthLife - monthSavings - monthDebt - monthOther;
-
-      setOverview("ov-rollover", startingRollover);
-      setOverview("ov-income", monthIncome);
-      setOverview("ov-available", totalAvailable);
-      setOverview("ov-fixed", monthFixed);
-      setOverview("ov-life", monthLife);
-      setOverview("ov-savings", monthSavings);
-      setOverview("ov-debt", monthDebt);
-      setOverview("ov-other", monthOther);
-
-      document.getElementById("ov-paid").textContent = `${billsPaid} / ${billsCount}`;
-
-      const endOverview = document.getElementById("ov-end");
-      endOverview.textContent = money(projectedEnd);
-      endOverview.className = `value ${projectedEnd < 0 ? "neg" : "pos"}`;
-    }
-
-    function setOverview(id, value) {
-      const el = document.getElementById(id);
-      el.textContent = money(value);
-      el.className = `value ${Number(value) < 0 ? "neg" : ""}`;
-    }
-
-    function resetBudget() {
-      const ok = confirm("Reset the whole month? This will clear all entered values and checkmarks.");
-      if (!ok) return;
-      state = getDefaultState();
-      saveState();
-      render();
-    }
-
-    document.getElementById("monthInput").addEventListener("input", recalc);
-    document.getElementById("startingRollover").addEventListener("input", recalc);
-    document.getElementById("notes").addEventListener("input", recalc);
-
-    render();
-  </script>
+renderAll();
+</script>
 </body>
 </html>
