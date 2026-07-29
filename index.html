@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Household Budget App</title>
+<style>
+  :root{
+    --green:#b7d7a8;
+    --green-dark:#6e9f5b;
+    --blue:#9fc5e8;
+    --purple:#b4a7d6;
+    --yellow:#ffe599;
+    --pink:#ead1dc;
+    --bg:#f7f8f6;
+    --card:#ffffff;
+    --text:#263126;
+    --muted:#6b746b;
+    --danger:#c0392b;
+    --border:#dfe6dc;
+    --shadow:0 8px 24px rgba(35,55,35,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,var(--green-dark),#87ad78);color:white;padding:24px 28px}
+  header h1{margin:0 0 6px;font-size:28px}
+  header p{margin:0;opacity:.9}
+  nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+  nav button,.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;background:#eef3ec;color:var(--text)}
+  nav button.active,.btn.primary{background:var(--green-dark);color:white}
+  .btn.secondary{background:var(--blue)}
+  .btn.warn{background:var(--yellow)}
+  .btn.danger{background:#f7d7d4;color:#8e261c}
+  main{max-width:1280px;margin:0 auto;padding:22px}
+  .view{display:none}
+  .view.active{display:block}
+  .grid{display:grid;gap:16px}
+  .grid.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .grid.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .card h2,.card h3{margin-top:0}
+  .kpi{padding:18px;border-radius:14px;border:1px solid var(--border);background:white}
+  .kpi .label{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .kpi .value{font-size:26px;font-weight:800}
+  .kpi.negative .value{color:var(--danger)}
+  .kpi.positive .value{color:#2f7d32}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+  input,select,textarea{border:1px solid #cfd8cc;border-radius:9px;padding:9px 10px;font:inherit;background:white;color:var(--text)}
+  input[type="number"]{text-align:right}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+  th{background:#f1f5ef;position:sticky;top:61px;z-index:2}
+  td.money{text-align:right;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800}
+  .badge.paid{background:#d9ead3;color:#274e13}
+  .badge.unpaid{background:#f4cccc;color:#990000}
+  .badge.auto{background:#d9eaf7;color:#0b5394}
+  .badge.missing{background:#fff2cc;color:#7f6000}
+  .week-card{border-top:6px solid var(--green);padding-top:12px}
+  .week-card h3{display:flex;justify-content:space-between;gap:10px}
+  .week-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .mini{background:#f5f7f4;border-radius:10px;padding:10px}
+  .mini b{display:block;font-size:18px;margin-top:4px}
+  .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  .notice{background:var(--yellow);padding:12px 14px;border-radius:10px;margin-bottom:14px}
+  .muted{color:var(--muted)}
+  .right{text-align:right}
+  .spacer{height:8px}
+  .split{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+  footer{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:700px){
+    main{padding:12px}
+    th{top:105px}
+    .card{padding:14px;overflow:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Household Budget</h1>
+  <p>Weekly bill planning without tracking every transaction.</p>
+</header>
+
+<nav>
+  <button data-view="dashboard" class="active">Dashboard</button>
+  <button data-view="weeks">Weekly Plan</button>
+  <button data-view="bills">Bills</button>
+  <button data-view="income">Income</button>
+  <button data-view="settings">Backup</button>
+</nav>
+
+<main>
+<section id="dashboard" class="view active">
+  <div class="toolbar">
+    <label>Budget month
+      <input type="month" id="monthPicker">
+    </label>
+    <button class="btn primary" id="saveAll">Save</button>
+  </div>
+  <div id="missingDates"></div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="spacer"></div>
+  <div class="grid two">
+    <div class="card">
+      <h2>Weekly cash flow</h2>
+      <div id="weeklyOverview"></div>
+    </div>
+    <div class="card">
+      <h2>Upcoming bills</h2>
+      <div id="upcomingBills"></div>
+    </div>
+  </div>
+</section>
+
+<section id="weeks" class="view">
+  <div class="split">
+    <div>
+      <h2>Weekly Budget Plan</h2>
+      <p class="muted">Enter only grocery, gas, health, and other weekly totals.</p>
+    </div>
+    <button class="btn primary" id="saveWeeks">Save weekly plan</button>
+  </div>
+  <div class="grid two" id="weekCards"></div>
+</section>
+
+<section id="bills" class="view">
+  <div class="split">
+    <div>
+      <h2>Recurring Bills</h2>
+      <p class="muted">Edit this list only when a bill changes.</p>
+    </div>
+    <button class="btn primary" id="addBill">Add bill</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>Bill</th><th>Amount</th><th>Due day</th><th>Category</th><th>Autopay</th><th>Active</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody id="billRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="income" class="view">
+  <div class="split">
+    <div>
+      <h2>Income</h2>
+      <p class="muted">Add expected or received paychecks for the selected month.</p>
+    </div>
+    <button class="btn primary" id="addIncome">Add income</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="incomeRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="settings" class="view">
+  <div class="card">
+    <h2>Backup and restore</h2>
+    <p>Your data is saved in this browser on this device.</p>
+    <div class="toolbar">
+      <button class="btn secondary" id="exportBtn">Export backup</button>
+      <label class="btn warn" style="display:inline-flex;flex-direction:row;align-items:center">
+        Import backup
+        <input id="importFile" type="file" accept=".json" style="display:none">
+      </label>
+      <button class="btn danger" id="resetBtn">Reset all data</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Budget data stays in your browser unless you export a backup.</footer>
+
+<script>
+const fmt = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const monthKey = () => document.getElementById('monthPicker').value;
+
+const defaultBills = [
+["Marcos Phone",94.14,2,"Utilities",true,true],
+["Mortgage Payment",1427.84,3,"Housing",true,true],
+["Taylir's Phone",99,3,"Utilities",true,true],
+["Babysitter - Week 1",200,3,"Childcare",false,true],
+["iCloud Storage",9.99,4,"Subscriptions",true,true],
+["Xbox Game Pass",32.45,8,"Subscriptions",true,true],
+["Babysitter - Week 2",200,10,"Childcare",false,true],
+["Taylir's Car Payment",345,null,"Transportation",true,true],
+["Storage",89,12,"Household",true,true],
+["Living Spaces",30,12,"Debt",true,true],
+["Internet",40.40,13,"Utilities",true,true],
+["Amazon Prime",7.49,13,"Subscriptions",true,true],
+["Spotify",22,14,"Subscriptions",true,true],
+["ChatGPT",19.99,16,"Subscriptions",true,true],
+["ISPC",91,16,"Debt",true,true],
+["Babysitter - Week 3",200,17,"Childcare",false,true],
+["Atmos Gas",90,17,"Utilities",true,true],
+["Insurance",230,18,"Insurance",true,true],
+["Braces",146.72,18,"Medical / Debt",true,true],
+["Canva",15,20,"Subscriptions",true,true],
+["Water Bill",80,null,"Utilities",true,true],
+["Toll Payment",123,23,"Debt",false,true],
+["Electricity",200,24,"Utilities",true,true],
+["Babysitter - Week 4",200,24,"Childcare",false,true],
+["Marcos Car Payment",480,25,"Transportation",true,true],
+["Ring Cameras",9.99,25,"Subscriptions",true,true],
+["Kindle Unlimited",11.99,27,"Subscriptions",true,true],
+["ADT",72,null,"Home Security",true,true]
+].map((b,i)=>({id:crypto.randomUUID(),name:b[0],amount:b[1],due:b[2],category:b[3],autopay:b[4],active:b[5]}));
+
+let state = JSON.parse(localStorage.getItem('budgetAppState') || 'null') || {
+  month:'2026-08',
+  bills:defaultBills,
+  income:[],
+  monthData:{}
+};
+
+function ensureMonth(){
+  const m=monthKey();
+  if(!state.monthData[m]) state.monthData[m]={weeks:Array.from({length:5},()=>({groceries:0,gas:0,health:0,other:0,rollover:0,savings:0,debt:0,marcos:0,taylir:0,buffer:0,gifting:0})), statuses:{}};
+}
+function save(){ state.month=monthKey(); localStorage.setItem('budgetAppState',JSON.stringify(state)); renderAll(); }
+function getWeek(day){ return Math.min(5,Math.floor((day-1)/7)+1); }
+function activeBills(){ return state.bills.filter(b=>b.active); }
+function monthIncome(){ return state.income.filter(i=>i.date?.startsWith(monthKey())); }
+function weekIncome(w){ return monthIncome().filter(i=>getWeek(Number(i.date.slice(-2)))===w).reduce((s,i)=>s+Number(i.amount||0),0); }
+function weekBills(w){ return activeBills().filter(b=>b.due && getWeek(Number(b.due))===w).reduce((s,b)=>s+Number(b.amount||0),0); }
+function weekVar(w){ const x=state.monthData[monthKey()].weeks[w-1]; return ['groceries','gas','health','other'].reduce((s,k)=>s+Number(x[k]||0),0); }
+function weekAlloc(w){ const x=state.monthData[monthKey()].weeks[w-1]; return ['savings','debt','marcos','taylir','buffer','gifting'].reduce((s,k)=>s+Number(x[k]||0),0); }
+
+function renderDashboard(){
+  ensureMonth();
+  const totalIncome=monthIncome().reduce((s,i)=>s+Number(i.amount||0),0);
+  const totalBills=activeBills().reduce((s,b)=>s+Number(b.amount||0),0);
+  const variable=state.monthData[monthKey()].weeks.reduce((s,w)=>s+['groceries','gas','health','other'].reduce((a,k)=>a+Number(w[k]||0),0),0);
+  const allocations=state.monthData[monthKey()].weeks.reduce((s,w)=>s+['savings','debt','marcos','taylir','buffer','gifting'].reduce((a,k)=>a+Number(w[k]||0),0),0);
+  const leftover=totalIncome-totalBills-variable-allocations;
+  const statuses=state.monthData[monthKey()].statuses;
+  const unpaid=activeBills().filter(b=>statuses[b.id]!=='Paid' && statuses[b.id]!=='Auto-pay').reduce((s,b)=>s+Number(b.amount||0),0);
+  const kpis=[
+    ["Expected income",totalIncome],
+    ["Budgeted bills",totalBills],
+    ["Variable spending",variable],
+    ["Planned allocations",allocations],
+    ["Expected leftover",leftover],
+    ["Bills still unpaid",unpaid]
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map(([l,v])=>`<div class="kpi ${v<0?'negative':l==='Expected leftover'?'positive':''}"><div class="label">${l}</div><div class="value">${fmt.format(v)}</div></div>`).join('');
+  const missing=activeBills().filter(b=>!b.due);
+  document.getElementById('missingDates').innerHTML=missing.length?`<div class="notice"><b>Missing due dates:</b> ${missing.map(b=>b.name).join(', ')}</div>`:'';
+  document.getElementById('weeklyOverview').innerHTML=[1,2,3,4,5].map(w=>{
+    const inc=weekIncome(w), bills=weekBills(w), variable=weekVar(w), roll=Number(state.monthData[monthKey()].weeks[w-1].rollover||0), avail=inc+roll-bills-variable, alloc=weekAlloc(w);
+    return `<div class="mini" style="margin-bottom:10px"><div class="split"><b>Week ${w}</b><span class="${avail-alloc<0?'muted':''}">${fmt.format(avail-alloc)} left</span></div><div class="muted">Income ${fmt.format(inc)} · Bills ${fmt.format(bills)} · Spending ${fmt.format(variable)} · Allocated ${fmt.format(alloc)}</div></div>`;
+  }).join('');
+  const upcoming=activeBills().filter(b=>b.due).sort((a,b)=>a.due-b.due);
+  document.getElementById('upcomingBills').innerHTML=upcoming.map(b=>{
+    const s=statuses[b.id] || (b.autopay?'Auto-pay':'Unpaid');
+    return `<div class="split" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>${b.due}th · ${b.name}</span><span><b>${fmt.format(b.amount)}</b> <span class="badge ${s==='Paid'?'paid':s==='Auto-pay'?'auto':'unpaid'}">${s}</span></span></div>`;
+  }).join('');
+}
+
+function renderWeeks(){
+  ensureMonth();
+  document.getElementById('weekCards').innerHTML=[1,2,3,4,5].map(w=>{
+    const x=state.monthData[monthKey()].weeks[w-1], inc=weekIncome(w), bills=weekBills(w);
+    return `<div class="card week-card">
+      <h3><span>Week ${w}</span><span>${fmt.format(inc-bills-weekVar(w)-weekAlloc(w)+Number(x.rollover||0))} remaining</span></h3>
+      <div class="week-summary">
+        <div class="mini">Income<b>${fmt.format(inc)}</b></div>
+        <div class="mini">Bills due<b>${fmt.format(bills)}</b></div>
+      </div>
+      <div class="form-row">
+        ${field(w,'groceries','Groceries',x.groceries)}
+        ${field(w,'gas','Gas',x.gas)}
+        ${field(w,'health','Health & wellness',x.health)}
+        ${field(w,'other','Other',x.other)}
+        ${field(w,'rollover','Rollover in',x.rollover)}
+      </div>
+      <h4>Where the leftover goes</h4>
+      <div class="form-row">
+        ${field(w,'savings','Savings',x.savings)}
+        ${field(w,'debt','Debt',x.debt)}
+        ${field(w,'marcos','Marcos spending',x.marcos)}
+        ${field(w,'taylir','Taylir spending',x.taylir)}
+        ${field(w,'buffer','Household buffer',x.buffer)}
+        ${field(w,'gifting','Gifting',x.gifting)}
+      </div>
+    </div>`;
+  }).join('');
+}
+function field(w,k,label,val){ return `<label>${label}<input type="number" step="0.01" min="0" data-week="${w}" data-key="${k}" value="${Number(val||0)}"></label>`; }
+
+function renderBills(){
+  ensureMonth();
+  const statuses=state.monthData[monthKey()].statuses;
+  document.getElementById('billRows').innerHTML=state.bills.map(b=>`
+    <tr>
+      <td><input value="${esc(b.name)}" data-bill="${b.id}" data-prop="name"></td>
+      <td><input type="number" step="0.01" value="${b.amount}" data-bill="${b.id}" data-prop="amount"></td>
+      <td><input type="number" min="1" max="31" value="${b.due??''}" placeholder="Needed" data-bill="${b.id}" data-prop="due"></td>
+      <td><input value="${esc(b.category)}" data-bill="${b.id}" data-prop="category"></td>
+      <td><input type="checkbox" ${b.autopay?'checked':''} data-bill="${b.id}" data-prop="autopay"></td>
+      <td><input type="checkbox" ${b.active?'checked':''} data-bill="${b.id}" data-prop="active"></td>
+      <td><select data-status="${b.id}">
+        ${['Unpaid','Paid','Auto-pay','Skipped'].map(s=>`<option ${((statuses[b.id]||(b.autopay?'Auto-pay':'Unpaid'))===s)?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+      <td><button class="btn danger" data-delete-bill="${b.id}">Delete</button></td>
+    </tr>`).join('');
+}
+
+function renderIncome(){
+  document.getElementById('incomeRows').innerHTML=state.income.map(i=>`
+    <tr>
+      <td><input type="date" value="${i.date||''}" data-income="${i.id}" data-prop="date"></td>
+      <td><input value="${esc(i.source||'')}" data-income="${i.id}" data-prop="source"></td>
+      <td><input type="number" step="0.01" value="${i.amount||0}" data-income="${i.id}" data-prop="amount"></td>
+      <td><input value="${esc(i.notes||'')}" data-income="${i.id}" data-prop="notes"></td>
+      <td><button class="btn danger" data-delete-income="${i.id}">Delete</button></td>
+    </tr>`).join('');
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function renderAll(){ ensureMonth(); renderDashboard(); renderWeeks(); renderBills(); renderIncome(); }
+
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  btn.classList.add('active'); document.getElementById(btn.dataset.view).classList.add('active');
+}));
+
+document.getElementById('monthPicker').value=state.month;
+document.getElementById('monthPicker').addEventListener('change',save);
+document.getElementById('saveAll').addEventListener('click',save);
+document.getElementById('saveWeeks').addEventListener('click',save);
+
+document.addEventListener('input',e=>{
+  if(e.target.dataset.week){
+    const w=Number(e.target.dataset.week)-1; ensureMonth();
+    state.monthData[monthKey()].weeks[w][e.target.dataset.key]=Number(e.target.value||0);
+    save();
+  }
+  if(e.target.dataset.bill){
+    const b=state.bills.find(x=>x.id===e.target.dataset.bill);
+    const p=e.target.dataset.prop;
+    b[p]=e.target.type==='checkbox'?e.target.checked:(p==='amount'?Number(e.target.value||0):p==='due'?(e.target.value?Number(e.target.value):null):e.target.value);
+    save();
+  }
+  if(e.target.dataset.income){
+    const i=state.income.find(x=>x.id===e.target.dataset.income), p=e.target.dataset.prop;
+    i[p]=p==='amount'?Number(e.target.value||0):e.target.value;
+    save();
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.status){ ensureMonth(); state.monthData[monthKey()].statuses[e.target.dataset.status]=e.target.value; save(); }
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='addBill'){
+    state.bills.push({id:crypto.randomUUID(),name:'New Bill',amount:0,due:null,category:'Other',autopay:false,active:true}); save();
+  }
+  if(e.target.id==='addIncome'){
+    state.income.push({id:crypto.randomUUID(),date:monthKey()+'-01',source:'Paycheck',amount:0,notes:''}); save();
+  }
+  if(e.target.dataset.deleteBill){ state.bills=state.bills.filter(b=>b.id!==e.target.dataset.deleteBill); save(); }
+  if(e.target.dataset.deleteIncome){ state.income=state.income.filter(i=>i.id!==e.target.dataset.deleteIncome); save(); }
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='household-budget-backup.json'; a.click();
+});
+document.getElementById('importFile').addEventListener('change',async e=>{
+  try{ state=JSON.parse(await e.target.files[0].text()); localStorage.setItem('budgetAppState',JSON.stringify(state)); location.reload(); }
+  catch{ alert('That backup file could not be read.'); }
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('Reset all budget data? This cannot be undone unless you exported a backup.')){ localStorage.removeItem('budgetAppState'); location.reload(); }
+});
+
+renderAll();
+</script>
+</body>
+</html>
