@@ -1,0 +1,832 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+.hl-root {
+  --ink:        #0F1D18;
+  --paper:      #EAE6D8;
+  --paper-2:    #DFDAC8;
+  --paper-3:    #D3CDB4;
+  --line:       #B7AC8F;
+  --brass:      #B8863B;
+  --brass-dim:  #8C6A2E;
+  --teal:       #3E7C74;
+  --teal-dim:   #2C5951;
+  --rust:       #A8503B;
+  --text:       #201A12;
+  --text-soft:  #5B5443;
+
+  background: var(--ink);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  min-height: 640px;
+}
+
+.hl-root * { box-sizing: border-box; }
+
+.hl-mast {
+  background: linear-gradient(180deg, #14261F, #0F1D18);
+  padding: 24px 32px 18px;
+  border-bottom: 3px solid var(--brass);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.hl-mast-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--paper);
+  letter-spacing: 0.2px;
+}
+.hl-mast-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-top: 4px;
+}
+.hl-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hl-month-btn {
+  background: transparent;
+  border: 1px solid var(--brass-dim);
+  color: var(--brass);
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+.hl-month-btn:hover { background: var(--brass); color: var(--ink); }
+.hl-month-label {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--paper);
+  min-width: 150px;
+  text-align: center;
+}
+.hl-month-today {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  color: var(--brass);
+  background: transparent;
+  border: 1px solid var(--brass-dim);
+  border-radius: 5px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.hl-month-today:hover { background: var(--brass); color: var(--ink); }
+
+.hl-tabs {
+  display: flex;
+  background: #172922;
+  padding: 0 24px;
+  gap: 4px;
+  overflow-x: auto;
+}
+.hl-tab {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  color: #9CA99C;
+  background: transparent;
+  border: none;
+  padding: 10px 16px 9px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  text-align: left;
+}
+.hl-tab .hl-tab-top { text-transform: uppercase; letter-spacing: 1px; }
+.hl-tab .hl-tab-range { display: block; font-size: 10px; opacity: 0.75; margin-top: 1px; }
+.hl-tab:hover { color: var(--paper); }
+.hl-tab.active {
+  color: var(--paper);
+  border-bottom-color: var(--brass);
+}
+
+.hl-body {
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 0;
+}
+@media (max-width: 860px) {
+  .hl-body { grid-template-columns: 1fr; }
+}
+
+.hl-week-panel { padding: 26px 30px 40px; border-right: 1px solid var(--line); }
+@media (max-width: 860px) { .hl-week-panel { border-right: none; } }
+
+.hl-week-heading {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 1.5px;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.hl-section-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text);
+  border-bottom: 2px solid var(--text);
+  padding-bottom: 6px;
+  margin: 26px 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hl-section-title:first-of-type { margin-top: 0; }
+.hl-section-title .hl-total {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.hl-income-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+}
+.hl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--line);
+  font-size: 13.5px;
+}
+.hl-row label { color: var(--text-soft); }
+.hl-row input[type="text"], .hl-row input[type="number"] {
+  background: transparent;
+  border: none;
+  text-align: right;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  color: var(--text);
+  width: 110px;
+  padding: 2px 0;
+}
+.hl-row input:focus { outline: none; background: #fff6e0; }
+.hl-row.readonly input { color: var(--teal-dim); font-weight: 600; }
+
+.hl-bill-list { display: flex; flex-direction: column; }
+.hl-bill {
+  display: grid;
+  grid-template-columns: 22px 1fr 78px 90px 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--line);
+  font-size: 13.5px;
+}
+.hl-bill input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: var(--teal);
+  cursor: pointer;
+}
+.hl-bill .hl-bill-name {
+  border: none; background: transparent; font-size: 13.5px; color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.hl-bill .hl-bill-due {
+  border: none; background: transparent; font-size: 11.5px; color: var(--text-soft);
+  font-family: 'IBM Plex Mono', monospace; text-align: center;
+}
+.hl-bill .hl-bill-due.hl-missing { color: var(--rust); font-weight: 600; }
+.hl-bill .hl-bill-amt {
+  border: none; background: transparent; text-align: right;
+  font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; color: var(--text);
+}
+.hl-bill input:focus { outline: none; background: #fff6e0; }
+.hl-bill.paid .hl-bill-name, .hl-bill.paid .hl-bill-amt { color: #8b8571; text-decoration: line-through; text-decoration-color: var(--teal-dim); }
+.hl-bill-del {
+  background: none; border: none; color: var(--rust); opacity: 0.45; cursor: pointer; font-size: 15px;
+}
+.hl-bill-del:hover { opacity: 1; }
+.hl-bill-empty { font-size: 12.5px; color: var(--text-soft); font-style: italic; padding: 8px 0; }
+
+.hl-add-row {
+  display: flex; gap: 8px; margin-top: 10px;
+}
+.hl-add-row input { flex: 1; font-size: 12.5px; padding: 5px 8px; font-family: 'IBM Plex Sans', sans-serif; border: 1px solid var(--line); background: #fff; border-radius: 4px; }
+.hl-add-row input.hl-add-amt { flex: none; width: 80px; text-align: right; font-family: 'IBM Plex Mono', monospace; }
+.hl-add-row input.hl-add-due { flex: none; width: 70px; }
+.hl-add-btn {
+  background: var(--teal); color: #fff; border: none; border-radius: 4px; padding: 5px 12px;
+  font-size: 12px; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-weight: 600;
+}
+.hl-add-btn:hover { background: var(--teal-dim); }
+.hl-add-hint { font-size: 11px; color: var(--text-soft); margin-top: 6px; font-style: italic; }
+
+.hl-balance-stamp-wrap { display: flex; justify-content: center; margin: 26px 0 6px; }
+.hl-balance-stamp {
+  border: 3px solid var(--teal);
+  color: var(--teal);
+  border-radius: 10px;
+  padding: 10px 26px;
+  transform: rotate(-3deg);
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  text-align: center;
+  position: relative;
+}
+.hl-balance-stamp.negative { border-color: var(--rust); color: var(--rust); }
+.hl-balance-stamp .hl-stamp-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+.hl-balance-stamp .hl-stamp-amt { font-size: 26px; }
+
+.hl-alloc-note {
+  font-size: 12px; color: var(--text-soft); margin: -4px 0 10px; font-style: italic;
+}
+.hl-unalloc {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: 13px;
+  font-family: 'IBM Plex Mono', monospace; display: flex; justify-content: space-between;
+  background: #E1DCC5; color: var(--text);
+}
+.hl-unalloc.over { background: #EFD9CE; color: var(--rust); font-weight: 600; }
+.hl-unalloc.zeroed { background: #D9E6D9; color: var(--teal-dim); }
+
+.hl-sidebar {
+  background: var(--paper-2);
+  padding: 26px 22px 30px;
+}
+.hl-overview-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 20px 16px;
+  color: var(--text);
+}
+.hl-overview-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--brass-dim);
+  margin-bottom: 14px;
+  letter-spacing: 0.3px;
+  border-bottom: 2px solid var(--brass-dim);
+  padding-bottom: 8px;
+}
+.hl-ov-row {
+  display: flex; justify-content: space-between; font-size: 13px;
+  padding: 7px 0; border-bottom: 1px dotted var(--line);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.hl-ov-row .hl-ov-label { font-family: 'IBM Plex Sans', sans-serif; color: var(--text-soft); }
+.hl-ov-row.hl-ov-net { border-bottom: none; margin-top: 4px; padding-top: 12px; border-top: 2px solid var(--text); font-size: 15px; }
+.hl-ov-row.hl-ov-net .hl-ov-label { color: var(--text); font-weight: 600; }
+.hl-ov-pos { color: var(--teal-dim); }
+.hl-ov-neg { color: var(--rust); }
+
+.hl-sidebar-weeks {
+  margin-top: 22px;
+}
+.hl-sidebar-weeks-title {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text-soft); margin-bottom: 8px;
+}
+.hl-week-mini {
+  display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0;
+  border-bottom: 1px dotted var(--line); font-family: 'IBM Plex Mono', monospace;
+  cursor: pointer;
+}
+.hl-week-mini:hover { color: var(--teal-dim); }
+.hl-week-mini .hl-wm-name { font-family: 'IBM Plex Sans', sans-serif; color: var(--text); }
+.hl-week-mini .hl-wm-range { font-size: 10px; color: var(--text-soft); display: block; }
+
+.hl-flag {
+  display: inline-block; font-size: 9.5px; font-family: 'IBM Plex Mono', monospace;
+  background: var(--rust); color: #fff; padding: 1px 5px; border-radius: 3px; margin-left: 6px;
+  letter-spacing: 0.5px;
+}
+.hl-reset-btn {
+  margin-top: 20px; width: 100%; background: transparent; border: 1px solid var(--rust);
+  color: var(--rust); padding: 7px; border-radius: 6px; font-size: 11.5px; cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px;
+}
+.hl-reset-btn:hover { background: var(--rust); color: #fff; }
+.hl-save-note {
+  text-align: center; font-size: 10.5px; color: var(--text-soft); margin-top: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+</style>
+
+<div class="hl-root" id="hl-root">
+  <div class="hl-mast">
+    <div>
+      <div class="hl-mast-title">The Household Ledger</div>
+      <div class="hl-mast-sub">Weekly Bills &amp; Where-It-Goes</div>
+    </div>
+    <div class="hl-month-nav">
+      <button class="hl-month-btn" id="hl-prev-month">&#8249;</button>
+      <div class="hl-month-label" id="hl-month-label"></div>
+      <button class="hl-month-btn" id="hl-next-month">&#8250;</button>
+      <button class="hl-month-today" id="hl-today-btn">TODAY</button>
+    </div>
+  </div>
+  <div class="hl-tabs" id="hl-tabs"></div>
+  <div class="hl-body">
+    <div class="hl-week-panel" id="hl-week-panel"></div>
+    <div class="hl-sidebar" id="hl-sidebar"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const fmt = (n) => {
+    n = Number(n) || 0;
+    const neg = n < 0;
+    const s = Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    return (neg ? '-$' : '$') + s;
+  };
+  const num = (v) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // ---------- master (recurring) bill list ----------
+  let nextBillId = 1;
+  function mkBill(name, dueDay, amount){
+    return { id: 'b' + (nextBillId++), name, dueDay, amount };
+  }
+  let masterBills = [
+    mkBill('Mortgage Payment', 3, 1427.84),
+    mkBill('Marcos Phone', 2, 94.14),
+    mkBill("Taylir's Phone", 3, 99.00),
+    mkBill('Babysitter', 3, 200.00),
+    mkBill('iCloud Storage', 4, 9.99),
+    mkBill('XB Game Pass', 8, 32.45),
+    mkBill('Babysitter', 10, 200.00),
+    mkBill("Tay's Car Payment", 10, 345.00),
+    mkBill('Water Bill', 10, 80.00),
+    mkBill('Internet', 13, 40.40),
+    mkBill('Amazon Prime', 13, 7.49),
+    mkBill('Spotify', 14, 22.00),
+    mkBill('ADT', 14, 72.00),
+    mkBill('Storage', 12, 89.00),
+    mkBill('Living Spaces', 12, 30.00),
+    mkBill('ChatGPT', 16, 19.99),
+    mkBill('ISPC', 16, 91.00),
+    mkBill('Babysitter', 17, 200.00),
+    mkBill('Atmos Gas', 17, 90.00),
+    mkBill('Insurance', 18, 230.00),
+    mkBill('Braces', 18, 146.72),
+    mkBill('Canva', 20, 15.00),
+    mkBill('Toll Payment', 23, 123.00),
+    mkBill('Electricity', 24, 200.00),
+    mkBill('Babysitter', 24, 200.00),
+    mkBill('Car Payment', 25, 480.00),
+    mkBill('Ring Cams', 25, 9.99),
+    mkBill('Kindle Unlimited', 27, 11.99),
+  ];
+
+  const today = new Date();
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth(); // 0-indexed
+  let activeWeek = 0;
+
+  // per-month editable data, keyed by 'YYYY-MM'
+  let monthData = {};
+
+  function monthKey(y, m){ return y + '-' + String(m+1).padStart(2,'0'); }
+
+  function daysInMonth(y, m){ return new Date(y, m+1, 0).getDate(); }
+
+  function getWeekRanges(y, m){
+    const total = daysInMonth(y, m);
+    const ranges = [];
+    let start = 1;
+    while (start <= total) {
+      const end = Math.min(start + 6, total);
+      ranges.push({ start, end });
+      start = end + 1;
+    }
+    return ranges;
+  }
+
+  function rangeLabel(y, m, r){
+    const mon = MONTH_SHORT[m];
+    return r.start === r.end ? `${mon} ${r.start}` : `${mon} ${r.start}\u2013${r.end}`;
+  }
+
+  function defaultWeek(){
+    return {
+      paycheckDate: '', marcosPaycheck: 0, taylirPaycheck: 0, addedIncome: 0, rollover: 0,
+      groceries: 0, gas: 0, health: 0,
+      paid: {},
+      alloc: {savings:0, debt:0, marcosSpend:0, taylirSpend:0, buffer:0, gifting:0}
+    };
+  }
+
+  function getMonthRecord(y, m){
+    const key = monthKey(y, m);
+    const ranges = getWeekRanges(y, m);
+    if (!monthData[key]) {
+      monthData[key] = { weeks: ranges.map(() => defaultWeek()) };
+    } else {
+      // month length may differ from a previously-saved shorter/longer record
+      while (monthData[key].weeks.length < ranges.length) monthData[key].weeks.push(defaultWeek());
+    }
+    return monthData[key];
+  }
+
+  // bills bucketed into the current month's week ranges, sorted ascending by due day
+  function billsForWeek(y, m, weekIndex){
+    const ranges = getWeekRanges(y, m);
+    const r = ranges[weekIndex];
+    const bucket = masterBills.filter(b => {
+      if (!b.dueDay) return weekIndex === 0; // undated bills surface in week 1 until dated
+      return b.dueDay >= r.start && b.dueDay <= r.end;
+    });
+    bucket.sort((a,b) => {
+      const ad = a.dueDay || 999, bd = b.dueDay || 999;
+      return ad - bd;
+    });
+    return bucket;
+  }
+
+  function billAmount(bill){ return num(bill.amount); }
+
+  function weekBillsTotal(y, m, weekIndex){
+    return billsForWeek(y, m, weekIndex).reduce((s,b) => s + billAmount(b), 0);
+  }
+
+  function weekIncome(w){ return num(w.marcosPaycheck) + num(w.taylirPaycheck) + num(w.addedIncome); }
+  function weekTotalBalance(w){ return weekIncome(w) + num(w.rollover); }
+  function lifeTotal(w){ return num(w.groceries) + num(w.gas) + num(w.health); }
+  function weekLeftover(y, m, weekIndex, w){ return weekTotalBalance(w) - weekBillsTotal(y, m, weekIndex) - lifeTotal(w); }
+  function allocTotal(w){ const a=w.alloc; return num(a.savings)+num(a.debt)+num(a.marcosSpend)+num(a.taylirSpend)+num(a.buffer)+num(a.gifting); }
+  function unallocated(y, m, weekIndex, w){ return weekLeftover(y, m, weekIndex, w) - allocTotal(w); }
+
+  function monthlyIncome(y, m){
+    const rec = getMonthRecord(y, m);
+    return rec.weeks.reduce((s,w)=> s + weekIncome(w), 0);
+  }
+  function monthlyExpenses(y, m){
+    const rec = getMonthRecord(y, m);
+    let sum = 0;
+    rec.weeks.forEach((w, i) => { sum += weekBillsTotal(y, m, i) + lifeTotal(w); });
+    return sum;
+  }
+  function monthlySavings(y, m){
+    const rec = getMonthRecord(y, m);
+    return rec.weeks.reduce((s,w)=> s + num(w.alloc.savings), 0);
+  }
+  function monthlyDebt(y, m){
+    const rec = getMonthRecord(y, m);
+    return rec.weeks.reduce((s,w)=> s + num(w.alloc.debt), 0);
+  }
+
+  // ---------- persistence ----------
+  let saveTimer = null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try {
+        await window.storage.set('household-budget-bills', JSON.stringify({ nextBillId, masterBills }));
+        await window.storage.set('household-budget-months', JSON.stringify(monthData));
+        await window.storage.set('household-budget-viewstate', JSON.stringify({ viewYear, viewMonth }));
+        const note = document.getElementById('hl-save-note');
+        if (note) note.textContent = 'Saved ' + new Date().toLocaleTimeString();
+      } catch(e){ console.error('save failed', e); }
+    }, 500);
+  }
+
+  async function loadSaved(){
+    try {
+      const res = await window.storage.get('household-budget-bills');
+      if (res && res.value) {
+        const parsed = JSON.parse(res.value);
+        if (parsed && parsed.masterBills) { masterBills = parsed.masterBills; nextBillId = parsed.nextBillId || (masterBills.length + 1); }
+      }
+    } catch(e){}
+    try {
+      const res2 = await window.storage.get('household-budget-months');
+      if (res2 && res2.value) monthData = JSON.parse(res2.value);
+    } catch(e){}
+    try {
+      const res3 = await window.storage.get('household-budget-viewstate');
+      if (res3 && res3.value) {
+        const vs = JSON.parse(res3.value);
+        if (typeof vs.viewYear === 'number') viewYear = vs.viewYear;
+        if (typeof vs.viewMonth === 'number') viewMonth = vs.viewMonth;
+      }
+    } catch(e){}
+  }
+
+  // ---------- rendering ----------
+  function renderMonthLabel(){
+    document.getElementById('hl-month-label').textContent = MONTH_NAMES[viewMonth] + ' ' + viewYear;
+  }
+
+  function renderTabs(){
+    const ranges = getWeekRanges(viewYear, viewMonth);
+    if (activeWeek >= ranges.length) activeWeek = ranges.length - 1;
+    const wrap = document.getElementById('hl-tabs');
+    wrap.innerHTML = '';
+    ranges.forEach((r, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'hl-tab' + (i === activeWeek ? ' active' : '');
+      btn.innerHTML = `<span class="hl-tab-top">Week ${i+1}</span><span class="hl-tab-range">${rangeLabel(viewYear, viewMonth, r)}</span>`;
+      btn.onclick = () => { activeWeek = i; renderTabs(); renderWeek(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function billRowHTML(bill){
+    const missing = !bill.dueDay;
+    const dueDisplay = bill.dueDay || '';
+    return `<div class="hl-bill" data-bid="${bill.id}">
+      <input type="checkbox" data-role="paid" />
+      <input type="text" class="hl-bill-name" data-role="name" value="${bill.name.replace(/"/g,'&quot;')}" />
+      <input type="text" class="hl-bill-due ${missing ? 'hl-missing' : ''}" data-role="due" placeholder="day?" value="${dueDisplay}" />
+      <input type="text" class="hl-bill-amt" data-role="amount" value="${bill.amount}" />
+      <button class="hl-bill-del" data-role="del" title="Remove">&#10005;</button>
+    </div>`;
+  }
+
+  function renderWeek(){
+    const rec = getMonthRecord(viewYear, viewMonth);
+    const w = rec.weeks[activeWeek];
+    const ranges = getWeekRanges(viewYear, viewMonth);
+    const r = ranges[activeWeek];
+    const panel = document.getElementById('hl-week-panel');
+    const leftover = weekLeftover(viewYear, viewMonth, activeWeek, w);
+    const billsTot = weekBillsTotal(viewYear, viewMonth, activeWeek);
+
+    panel.innerHTML = `
+      <div class="hl-week-heading">Week ${activeWeek+1} &nbsp;&middot;&nbsp; ${rangeLabel(viewYear, viewMonth, r)}</div>
+      <div class="hl-section-title">Income</div>
+      <div class="hl-income-grid">
+        <div class="hl-row"><label>Paycheck Date</label><input type="text" data-field="paycheckDate" value="${w.paycheckDate}" style="width:110px" /></div>
+        <div class="hl-row"><label>Added Income</label><input type="text" data-field="addedIncome" value="${w.addedIncome}" /></div>
+        <div class="hl-row"><label>Marcos Paycheck</label><input type="text" data-field="marcosPaycheck" value="${w.marcosPaycheck}" /></div>
+        <div class="hl-row"><label>Rollover (from buffer)</label><input type="text" data-field="rollover" value="${w.rollover}" /></div>
+        <div class="hl-row"><label>Taylir's Paycheck</label><input type="text" data-field="taylirPaycheck" value="${w.taylirPaycheck}" /></div>
+        <div class="hl-row readonly"><label>Total Balance</label><input type="text" value="${fmt(weekTotalBalance(w))}" readonly /></div>
+      </div>
+
+      <div class="hl-section-title">Fixed Bills <span class="hl-total">${fmt(billsTot)}</span></div>
+      <div class="hl-bill-list" id="hl-bill-list"></div>
+      <div class="hl-add-row">
+        <input type="text" class="hl-add-name" placeholder="Bill name" />
+        <input type="text" class="hl-add-due" placeholder="Day (1-31)" />
+        <input type="text" class="hl-add-amt" placeholder="0.00" />
+        <button class="hl-add-btn" id="hl-add-bill">+ Add</button>
+      </div>
+      <div class="hl-add-hint">Bills sort by due date automatically and land in whichever week that date falls in &mdash; recurs every month.</div>
+
+      <div class="hl-section-title">Life Expenses <span class="hl-total">${fmt(lifeTotal(w))}</span></div>
+      <div class="hl-income-grid">
+        <div class="hl-row"><label>Groceries</label><input type="text" data-field="groceries" value="${w.groceries}" /></div>
+        <div class="hl-row"><label>Health &amp; Wellness</label><input type="text" data-field="health" value="${w.health}" /></div>
+        <div class="hl-row"><label>Gas</label><input type="text" data-field="gas" value="${w.gas}" /></div>
+      </div>
+
+      <div class="hl-balance-stamp-wrap">
+        <div class="hl-balance-stamp ${leftover < 0 ? 'negative' : ''}">
+          <div class="hl-stamp-label">Leftover Income</div>
+          <div class="hl-stamp-amt">${fmt(leftover)}</div>
+        </div>
+      </div>
+
+      <div class="hl-section-title">Where To Put It?</div>
+      <div class="hl-alloc-note">Split the leftover above across these buckets. Household Buffer is money you're intentionally holding for next week &mdash; use the button below to send it to next week's Rollover.</div>
+      <div class="hl-income-grid" id="hl-alloc-grid">
+        <div class="hl-row"><label>Put to Savings</label><input type="text" data-alloc="savings" value="${w.alloc.savings}" /></div>
+        <div class="hl-row"><label>Marcos Spending</label><input type="text" data-alloc="marcosSpend" value="${w.alloc.marcosSpend}" /></div>
+        <div class="hl-row"><label>Put to Debt</label><input type="text" data-alloc="debt" value="${w.alloc.debt}" /></div>
+        <div class="hl-row"><label>Taylir Spending</label><input type="text" data-alloc="taylirSpend" value="${w.alloc.taylirSpend}" /></div>
+        <div class="hl-row"><label>Household Buffer</label><input type="text" data-alloc="buffer" value="${w.alloc.buffer}" /></div>
+        <div class="hl-row"><label>Gifting</label><input type="text" data-alloc="gifting" value="${w.alloc.gifting}" /></div>
+      </div>
+      <div class="hl-unalloc" id="hl-unalloc"></div>
+      ${activeWeek < ranges.length - 1 ? `<div style="text-align:right; margin-top:8px;"><button class="hl-add-btn" id="hl-carry-btn">Send Buffer &rarr; Week ${activeWeek+2} Rollover</button></div>` : ''}
+    `;
+
+    renderBillList();
+    updateUnalloc();
+
+    panel.querySelectorAll('[data-field]').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const f = e.target.dataset.field;
+        w[f] = e.target.value;
+        updateReadonlyTotals();
+        scheduleSave();
+      });
+    });
+
+    panel.querySelectorAll('[data-alloc]').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const f = e.target.dataset.alloc;
+        w.alloc[f] = e.target.value;
+        updateUnalloc();
+        scheduleSave();
+      });
+    });
+
+    const carryBtn = document.getElementById('hl-carry-btn');
+    if (carryBtn) {
+      carryBtn.addEventListener('click', () => {
+        const nextWeek = rec.weeks[activeWeek + 1];
+        nextWeek.rollover = (num(nextWeek.rollover) + num(w.alloc.buffer)).toFixed(2);
+        w.alloc.buffer = 0;
+        scheduleSave();
+        renderWeek();
+      });
+    }
+
+    document.getElementById('hl-add-bill').addEventListener('click', () => {
+      const nameEl = panel.querySelector('.hl-add-name');
+      const dueEl = panel.querySelector('.hl-add-due');
+      const amtEl = panel.querySelector('.hl-add-amt');
+      if (!nameEl.value.trim()) return;
+      const dueVal = parseInt(dueEl.value, 10);
+      masterBills.push(mkBill(nameEl.value.trim(), (dueVal >= 1 && dueVal <= 31) ? dueVal : '', num(amtEl.value)));
+      scheduleSave();
+      renderWeek();
+      renderSidebar();
+    });
+
+    function updateReadonlyTotals(){
+      panel.querySelector('.hl-row.readonly input').value = fmt(weekTotalBalance(w));
+      updateStamp();
+      updateUnalloc();
+      renderSidebar();
+    }
+
+    function updateStamp(){
+      const stamp = panel.querySelector('.hl-balance-stamp');
+      const amt = panel.querySelector('.hl-stamp-amt');
+      const lo = weekLeftover(viewYear, viewMonth, activeWeek, w);
+      amt.textContent = fmt(lo);
+      stamp.classList.toggle('negative', lo < 0);
+    }
+
+    function updateUnalloc(){
+      const box = document.getElementById('hl-unalloc');
+      const un = unallocated(viewYear, viewMonth, activeWeek, w);
+      box.classList.remove('over','zeroed');
+      let msg;
+      if (Math.abs(un) < 0.005) { box.classList.add('zeroed'); msg = 'Fully assigned'; }
+      else if (un < 0) { box.classList.add('over'); msg = 'Over-assigned by'; }
+      else { msg = 'Still unassigned'; }
+      box.innerHTML = `<span>${msg}</span><span>${fmt(Math.abs(un))}</span>`;
+      updateStamp();
+      renderSidebar();
+    }
+    panel._updateUnalloc = updateUnalloc;
+    panel._updateReadonlyTotals = updateReadonlyTotals;
+  }
+
+  function renderBillList(){
+    const rec = getMonthRecord(viewYear, viewMonth);
+    const w = rec.weeks[activeWeek];
+    const bills = billsForWeek(viewYear, viewMonth, activeWeek);
+    const list = document.getElementById('hl-bill-list');
+    if (!bills.length) {
+      list.innerHTML = `<div class="hl-bill-empty">No bills due this week.</div>`;
+      return;
+    }
+    list.innerHTML = bills.map(billRowHTML).join('');
+
+    list.querySelectorAll('.hl-bill').forEach(row => {
+      const bid = row.dataset.bid;
+      const bill = masterBills.find(b => b.id === bid);
+      row.querySelector('[data-role="paid"]').checked = !!w.paid[bid];
+      row.classList.toggle('paid', !!w.paid[bid]);
+
+      row.querySelector('[data-role="paid"]').addEventListener('change', (e) => {
+        w.paid[bid] = e.target.checked;
+        row.classList.toggle('paid', e.target.checked);
+        scheduleSave();
+      });
+      row.querySelector('[data-role="name"]').addEventListener('input', (e) => {
+        bill.name = e.target.value; scheduleSave();
+      });
+      row.querySelector('[data-role="due"]').addEventListener('change', (e) => {
+        const v = parseInt(e.target.value, 10);
+        bill.dueDay = (v >= 1 && v <= 31) ? v : '';
+        scheduleSave();
+        renderWeek();
+        renderSidebar();
+      });
+      row.querySelector('[data-role="amount"]').addEventListener('input', (e) => {
+        bill.amount = num(e.target.value);
+        scheduleSave();
+        const panel = document.getElementById('hl-week-panel');
+        panel.querySelectorAll('.hl-section-title .hl-total')[0].textContent = fmt(weekBillsTotal(viewYear, viewMonth, activeWeek));
+        if (panel._updateReadonlyTotals) panel._updateReadonlyTotals();
+      });
+      row.querySelector('[data-role="del"]').addEventListener('click', () => {
+        masterBills = masterBills.filter(b => b.id !== bid);
+        scheduleSave();
+        renderWeek();
+        renderSidebar();
+      });
+    });
+  }
+
+  function renderSidebar(){
+    const sb = document.getElementById('hl-sidebar');
+    const income = monthlyIncome(viewYear, viewMonth), expenses = monthlyExpenses(viewYear, viewMonth);
+    const savings = monthlySavings(viewYear, viewMonth), debt = monthlyDebt(viewYear, viewMonth);
+    const net = income - expenses;
+    const ranges = getWeekRanges(viewYear, viewMonth);
+    const rec = getMonthRecord(viewYear, viewMonth);
+
+    sb.innerHTML = `
+      <div class="hl-overview-card">
+        <div class="hl-overview-title">Monthly Overview</div>
+        <div class="hl-ov-row"><span class="hl-ov-label">Total Monthly Income</span><span>${fmt(income)}</span></div>
+        <div class="hl-ov-row"><span class="hl-ov-label">Expenses</span><span>${fmt(expenses)}</span></div>
+        <div class="hl-ov-row"><span class="hl-ov-label">Savings Contribution</span><span class="hl-ov-pos">${fmt(savings)}</span></div>
+        <div class="hl-ov-row"><span class="hl-ov-label">Debts Paid</span><span class="hl-ov-pos">${fmt(debt)}</span></div>
+        <div class="hl-ov-row hl-ov-net"><span class="hl-ov-label">Net (Income &minus; Expenses)</span><span class="${net < 0 ? 'hl-ov-neg' : 'hl-ov-pos'}">${fmt(net)}</span></div>
+      </div>
+      <div class="hl-sidebar-weeks">
+        <div class="hl-sidebar-weeks-title">At a Glance</div>
+        ${ranges.map((r,i) => {
+          const w = rec.weeks[i];
+          const lo = weekLeftover(viewYear, viewMonth, i, w);
+          const missingCount = billsForWeek(viewYear, viewMonth, i).filter(b=>!b.dueDay).length;
+          return `<div class="hl-week-mini" data-wi="${i}">
+            <span class="hl-wm-name">Week ${i+1}<span class="hl-wm-range">${rangeLabel(viewYear, viewMonth, r)}</span>${missingCount ? `<span class="hl-flag">${missingCount} DATE${missingCount>1?'S':''} NEEDED</span>` : ''}</span>
+            <span style="color:${lo<0?'var(--rust)':'var(--teal-dim)'}">${fmt(lo)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="hl-reset-btn" id="hl-reset-btn">RESET THIS MONTH</button>
+      <div class="hl-save-note" id="hl-save-note">&nbsp;</div>
+    `;
+    sb.querySelectorAll('.hl-week-mini').forEach(el => {
+      el.addEventListener('click', () => {
+        activeWeek = parseInt(el.dataset.wi, 10);
+        renderTabs(); renderWeek();
+      });
+    });
+    document.getElementById('hl-reset-btn').addEventListener('click', () => {
+      if (!confirm('Clear all entered amounts for ' + MONTH_NAMES[viewMonth] + ' ' + viewYear + ' and start fresh? Bill names and due dates stay, but paychecks, life expenses, checkmarks and allocations reset to zero for this month only.')) return;
+      const key = monthKey(viewYear, viewMonth);
+      delete monthData[key];
+      scheduleSave();
+      renderWeek(); renderSidebar();
+    });
+  }
+
+  function goToMonth(y, m){
+    viewYear = y; viewMonth = m; activeWeek = 0;
+    renderMonthLabel();
+    renderTabs();
+    renderWeek();
+    renderSidebar();
+    scheduleSave();
+  }
+
+  document.getElementById('hl-prev-month').addEventListener('click', () => {
+    let m = viewMonth - 1, y = viewYear;
+    if (m < 0) { m = 11; y -= 1; }
+    goToMonth(y, m);
+  });
+  document.getElementById('hl-next-month').addEventListener('click', () => {
+    let m = viewMonth + 1, y = viewYear;
+    if (m > 11) { m = 0; y += 1; }
+    goToMonth(y, m);
+  });
+  document.getElementById('hl-today-btn').addEventListener('click', () => {
+    const t = new Date();
+    goToMonth(t.getFullYear(), t.getMonth());
+  });
+
+  function init(){
+    renderMonthLabel();
+    renderTabs();
+    renderWeek();
+    renderSidebar();
+  }
+
+  loadSaved().then(init);
+})();
+</script>
